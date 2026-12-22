@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Second Brain · Atlas 3D</title>
+<link rel="stylesheet" href="/atlas.css">
+<script type="module" src="/atlas.js"></script>
+</head>
+<body>
+<main id="atlas">
+  <header class="head">
+    <h1>Second Brain <span class="muted">· Atlas</span></h1>
+    <a class="btn" href="/">Onboarding y sueño</a>
+  </header>
+  <nav class="path" aria-label="Ruta de exploración" data-path></nav>
+  <div class="body">
+    <div class="view">
+      <div class="stage">
+        <canvas class="gl" aria-hidden="true"></canvas>
+        <canvas class="overlay" role="img" aria-label="La estructura de tu Brain en tres dimensiones: cada esfera de puntos contiene sus propios nodos. También puedes recorrerla con el selector."></canvas>
+        <div class="tools">
+          <button class="btn" type="button" data-spin aria-pressed="true">Rotación</button>
+          <button class="btn" type="button" data-home>Vista general</button>
+        </div>
+        <p class="message" data-message hidden></p>
+      </div>
+      <p class="caption muted">Arrastra para girar · Toca un nodo para entrar · Esc sube un nivel</p>
+    </div>
+    <div class="side">
+      <div class="row">
+        <select aria-label="Nodo que quieres explorar" data-select></select>
+        <button class="btn" type="button" data-open>Entrar</button>
+        <button class="btn ghost" type="button" data-up>Subir un nivel</button>
+      </div>
+      <div class="info" aria-live="polite">
+        <div class="tags" data-tags></div>
+        <h2 data-title></h2>
+        <p data-detail></p>
+        <div class="small muted" data-extra></div>
+        <div class="small muted" data-origin></div>
+      </div>
+      <details class="relations" data-relations-box><summary data-summary></summary><div data-relations></div></details>
+      <article class="content" data-content></article>
+      <details class="legend"><summary>Leyenda</summary><div class="grid" data-legend></div></details>
+      <p class="small muted foot" data-foot></p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

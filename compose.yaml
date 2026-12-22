@@ -1,0 +1,77 @@
+# The Brain of the user. The tests never run this project: they pass -p sbtest-<random>.
+name: second-brain
+
+services:
+  brain:
+    build: .
+    restart: unless-stopped
+    ports:
+      # On the loopback of the host only. SECOND_BRAIN_PORT moves the port of the host, never the one inside.
+      - "127.0.0.1:${SECOND_BRAIN_PORT:-7420}:7420"
+    environment:
+      # Inside, the daemon listens on 7420 and the health check calls it there. A caller on the host sends the
+      # published port in Host. Both pairs are allowed.
+      SECOND_BRAIN_ALLOWED_HOSTS: "127.0.0.1:7420,localhost:7420,127.0.0.1:${SECOND_BRAIN_PORT:-7420},localhost:${SECOND_BRAIN_PORT:-7420}"
+      # Turns the projector on. brain does not wait for neo4j, at startup or later: the graph catches up with the log.
+      SECOND_BRAIN_NEO4J_URL: http://neo4j:7474
+      # The name of the Brain at the end of the tunnel (README, «Abrir el Brain a claude.ai»). Empty, nothing comes from
+      # outside; set, only /mcp answers to that name.
+      SECOND_BRAIN_PUBLIC_HOST: ${SECOND_BRAIN_PUBLIC_HOST:-}
+    volumes:
+      - brain-data:/data
+    networks:
+      - core
+      - edge
+
+  neo4j:
+    # Community, the line with long-term support. The digest pins the bytes; the tag only says which version they are.
+    image: neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88
+    restart: unless-stopped
+    environment:
+      # No password: the only way in is the internal network, and nobody but brain is on it.
+      NEO4J_AUTH: none
+      # Bounded. Left alone, the JVM takes a quarter of the memory of Docker for its heap.
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+      # neo4j reports usage data to its maker unless told not to. The network already stops it; this stops the attempt.
+      NEO4J_dbms_usage__report_enabled: "false"
+    volumes:
+      - neo4j-data:/data
+    tmpfs:
+      # The image declares /logs as a volume too: without a mount here, every container would leave an anonymous one.
+      - /logs
+    networks:
+      - core
+    healthcheck:
+      # A query and not the port: the HTTP server answers before the database does. wget is what the image has.
+      test:
+        - CMD
+        - wget
+        - -qO
+        - /dev/null
+        - --header
+        - "Content-Type: application/json"
+        - --post-data
+        - '{"statement":"RETURN 1"}'
+        - http://127.0.0.1:7474/db/neo4j/query/v2
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
+    # A clean stop takes about ten seconds, and twenty with a transaction left open. Docker would kill it before that.
+    stop_grace_period: 30s
+
+volumes:
+  # No fixed name: the volume belongs to its project (second-brain_brain-data), and a test project gets its own.
+  brain-data:
+  # The graph. Disposable: it is derived from the log.
+  neo4j-data:
+
+networks:
+  # Internal: no way out and no published ports. neo4j is only here. graphiti and ollama join it with the extraction.
+  core:
+    internal: true
+  # brain is the only service that is published, so it is also on a normal network.
+  edge:

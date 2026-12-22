@@ -1,0 +1,28 @@
+# Opens the Browser of neo4j to the user of this machine: only what changes over compose.yaml. Compose does not load it
+# on its own, and no test starts it. The commands are in README.md, "El Browser de Neo4j".
+
+services:
+  brain:
+    environment:
+      SECOND_BRAIN_NEO4J_PASSWORD: "${SECOND_BRAIN_NEO4J_PASSWORD:?the password of neo4j}"
+
+  neo4j:
+    environment:
+      # Never written here, and without a default. neo4j keeps in its volume the first one it gets.
+      NEO4J_AUTH: "neo4j/${SECOND_BRAIN_NEO4J_PASSWORD:?the password of neo4j}"
+    ports:
+      # On the loopback of the host only. The page is on 7474 and takes the data from 7687, the port neo4j announces.
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    networks:
+      # An internal network publishes nothing. With this one neo4j also has a way out.
+      - edge
+    healthcheck:
+      # The query of compose.yaml, with the password. $$ leaves it to the shell of the container, which has it already:
+      # filled in by compose, it would also be in the definition of the check.
+      test:
+        - CMD-SHELL
+        - >-
+          wget -qO /dev/null --user=neo4j --password="$${NEO4J_AUTH#neo4j/}" --auth-no-challenge
+          --header 'Content-Type: application/json' --post-data '{"statement":"RETURN 1"}'
+          http://127.0.0.1:7474/db/neo4j/query/v2

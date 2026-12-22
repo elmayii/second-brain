@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img">
+<!-- Gmail: the logo of Simple Icons 16.41.0 (the simple-icons package on npm, CC0-1.0), on a tile. The logo is a trademark of its owner. -->
+<title>Gmail</title>
+<rect x="1" y="1" width="46" height="46" rx="12" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1.5"/>
+<path transform="translate(11 11) scale(1.0833)" fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/>
+</svg>

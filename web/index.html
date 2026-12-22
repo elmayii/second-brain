@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Second Brain</title>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<main>
+  <header class="head">
+    <h1>Second Brain</h1>
+    <a class="btn" href="/atlas">Atlas 3D</a>
+  </header>
+  <p class="muted">Cinco pasos, en orden. Cada uno dice qué va a hacer, y no hace nada hasta que lo aceptas. Lo que aceptas se guarda: si cierras la página, sigue donde estaba.</p>
+
+  <ol class="steps">
+    <li data-step="engine">
+      <h2>1. Motor</h2>
+      <p>Hoy hay un motor, Claude Code. Se comprueba que está en <code>SECOND_BRAIN_CLAUDE_PATH</code>, que usa la sesión de tu plan y no una clave de API, y qué plan tienes: se arranca y se cierra sin mandarle nada. Después, un botón crea en tu Brain los tokens <code>extractor</code> y <code>brain</code> con <code>docker compose exec</code>, y los guarda en <code>~/.second-brain-agent</code>, legibles solo por ti. Nunca salen en esta página. Por último, se comprueba que el Brain responde con los dos.</p>
+      <button class="btn primary" type="button" data-accept>Aceptar</button>
+      <div class="body" data-body hidden>
+        <div class="row"><button class="btn" type="button" data-do="engine">Comprobar el motor</button><span data-out="engine"></span></div>
+        <div class="row"><button class="btn" type="button" data-do="tokens">Crear los tokens</button><span data-out="tokens"></span></div>
+        <div class="row"><button class="btn" type="button" data-do="brain">Comprobar el Brain</button><span data-out="brain"></span></div>
+      </div>
+    </li>
+
+    <li data-step="browser">
+      <h2>2. Navegador</h2>
+      <p>Hoy hay un navegador, Chrome. Claude Code abre <code>chatgpt.com</code> en tu Chrome, con su extensión, y mira si tienes sesión. Solo lee la página: no escribe ni envía nada. Gasta un poco de tu plan.</p>
+      <button class="btn primary" type="button" data-accept>Aceptar</button>
+      <div class="body" data-body hidden>
+        <div class="row"><button class="btn" type="button" data-do="browser">Comprobar Chrome y ChatGPT</button><span data-out="browser"></span></div>
+      </div>
+    </li>
+
+    <li data-step="sources">
+      <h2>3. Fuentes</h2>
+      <p>Cada fuente, por su canal, y solo para leer: ChatGPT en tu Chrome (lo comprobó el paso 2), tus chats con Claude por la exportación de tus datos, tus sesiones de Claude Code donde están, y tus conectores de claude.ai, solo con las herramientas que leen y que marques.</p>
+      <button class="btn primary" type="button" data-accept>Aceptar</button>
+      <div class="body" data-body hidden>
+        <h3>Claude</h3>
+        <p class="muted">Pide la exportación en claude.ai, en Ajustes, Privacidad, «Exportar datos». Llega por correo. Descarga sus ZIP y arrástralos aquí. Se guardan en una carpeta privada y se borran en cuanto el sueño escribe la fuente de Claude.</p>
+        <div class="drop" data-drop tabindex="0">Arrastra aquí los ZIP de la exportación <span data-out="zips"></span></div>
+        <h3>Sesiones de Claude Code</h3>
+        <div class="row"><button class="btn" type="button" data-do="sessions">Mirar las sesiones</button><span data-out="sessions"></span></div>
+        <h3>Chats con credenciales</h3>
+        <p class="muted">Los chats con Claude y las sesiones de Claude Code entran completos, sin lo que tiene forma de clave, y lo que entra en el Brain no se borra. Aquí salen los que parecen hablar de contraseñas o claves: su título, su fecha y por qué, nunca lo que dicen. Salen marcados como «fuera»: desmarca los que sí quieras. Uno que no revises tampoco entra. Hazlo después de subir los ZIP.</p>
+        <div class="row"><button class="btn" type="button" data-do="chats">Buscar los sospechosos</button><span data-out="chats"></span></div>
+        <div class="chats" data-chats></div>
+        <div class="row" data-save-chats hidden><button class="btn" type="button" data-do="review">Guardar la revisión</button><span data-out="review"></span></div>
+        <h3>Conectores</h3>
+        <p class="muted">Se arranca Claude Code con tus conectores de claude.ai, sin mandarle nada, y se listan sus herramientas. Solo puedes marcar las que, por su nombre, leen.</p>
+        <div class="row"><button class="btn" type="button" data-do="probe">Listar mis conectores</button><span data-out="probe"></span></div>
+        <div data-connectors></div>
+        <div class="row" data-save-connectors hidden><button class="btn" type="button" data-do="connectors">Guardar las marcadas</button><span data-out="connectors"></span></div>
+        <h3>ChatGPT</h3>
+        <p class="muted">El sueño ya no le pregunta. Pídele aquí lo nuevo desde tu último mapa, cuando quieras: abre un chat en tu Chrome y gasta de tu plan. Sin ningún mapa, le pide el mapa entero. El sueño siguiente te lo propone en tus proyectos.</p>
+        <p data-out="chatgptState"></p>
+        <div class="row"><button class="btn" type="button" data-do="chatgpt">Pedir a ChatGPT lo nuevo</button><span data-out="chatgpt"></span></div>
+      </div>
+    </li>
+
+    <li data-step="priority">
+      <h2>4. Prioridad</h2>
+      <p>Qué fuentes van al sueño y en qué orden. Una que quites no se pregunta ni se lee. ChatGPT no va: se le pregunta a mano, en el paso 3.</p>
+      <button class="btn primary" type="button" data-accept>Aceptar</button>
+      <div class="body" data-body hidden>
+        <ol class="order" data-order></ol>
+        <div class="row" data-off></div>
+        <div class="row"><button class="btn" type="button" data-do="priority">Guardar el orden</button><span data-out="priority"></span></div>
+      </div>
+    </li>
+
+    <li data-step="extraction">
+      <h2>5. Extracción</h2>
+      <p>Lanza el sueño pesado: guarda tus chats con Claude y tus sesiones de Claude Code, y pregunta a tus conectores, en tu orden. Después va en dos pasos: primero te propone tus proyectos y se para hasta que los apruebes, más abajo; al lanzarlo otra vez, lee entero cada chat y ordena cada proyecto, con un informe en cada hoja y un sol en cada grupo. Corre solo toda la noche, con el Mac despierto: enchúfalo y deja la tapa abierta. Cerrar la página no lo para; parar la orden de la web, sí, y el siguiente sigue donde se quedó.</p>
+      <p class="warn">Un sueño nuevo vuelve a preguntar a tus conectores y gasta de tu plan.</p>
+      <details><summary>Los prompts</summary><h3>A ChatGPT</h3><pre data-prompt="chats"></pre><h3>A los conectores</h3><pre data-prompt="connectors"></pre></details>
+      <p data-out="going"></p>
+      <button class="btn primary" type="button" data-accept>Aceptar</button>
+      <div class="body" data-body hidden>
+        <div class="row"><button class="btn primary" type="button" data-do="sleep">Lanzar el sueño</button><span data-out="sleep"></span></div>
+      </div>
+    </li>
+  </ol>
+
+  <section class="sleep">
+    <h2>El worker</h2>
+    <p class="muted">El agente del Brain en tu Mac: responde las preguntas que le hacen tus IA, con la sesión de tu plan. Lanzado desde aquí, se para cuando cierras esta orden.</p>
+    <p data-out="worker"></p>
+    <div class="row"><button class="btn primary" type="button" data-do="workerStart">Arrancarlo</button><button class="btn" type="button" data-do="workerStop">Pararlo</button><span data-out="workerStart"></span><span data-out="workerStop"></span></div>
+    <div class="row">
+      <label>A la vez <input type="number" min="1" max="4" step="1" data-worker="concurrency"></label>
+      <label>Mirar lo nuevo cada (minutos) <input type="number" min="1" max="1440" step="1" data-worker="notesEveryMinutes"></label>
+      <label>Tope de hoy en $ (vacío, sin tope) <input type="number" min="0" step="0.01" data-worker="dailyBudgetUsd"></label>
+      <button class="btn" type="button" data-do="workerConfig">Guardar</button><span data-out="workerConfig"></span>
+    </div>
+  </section>
+
+  <section class="sleep">
+    <h2>Tus IA</h2>
+    <h3>La tarea programada de Claude</h3>
+    <p class="muted">Cada día deja en tu Brain lo nuevo de tus chats con Claude. Necesita el conector de claude.ai. Pega el texto en una sesión de Cowork, en Claude Desktop: crea la tarea, o la cambia si ya existe.</p>
+    <div class="row"><label>Cada día a las <input type="time" value="23:00" data-task="claude"></label><button class="btn primary" type="button" data-do="claudeTask">Crear o actualizar la tarea de Claude</button><span data-out="claudeTask"></span></div>
+    <pre data-out="claudeTaskText" hidden></pre>
+    <h3>La tarea programada de ChatGPT</h3>
+    <p class="muted">Se lo pide a ChatGPT en tu Chrome, como el mapa: crea la tarea o cambia solo lo que sea distinto. Hace falta su conector del Second Brain.</p>
+    <div class="row"><label>Cada día a las <input type="time" value="23:00" data-task="chatgpt"></label><button class="btn primary" type="button" data-do="chatgptTask">Crear o actualizar la tarea de ChatGPT</button><span data-out="chatgptTask"></span></div>
+    <pre data-out="chatgptTaskSaid" hidden></pre>
+    <h3>Conexiones pendientes</h3>
+    <p class="muted">Cuando conectas ChatGPT, te pide aquí el permiso. Apruébalo solo si lo acabas de conectar tú. El nombre es el del agente que verá el Brain.</p>
+    <ul data-out="connections"></ul>
+  </section>
+
+  <section class="sleep" data-sleep hidden>
+    <h2>El sueño</h2>
+    <p data-out="state"></p>
+    <p data-out="result"></p>
+    <details open><summary>Lo que va haciendo</summary><ol class="facts" data-facts></ol></details>
+    <h3>Tus proyectos</h3>
+    <p class="muted">Los propone el sueño, con los chats de cada uno. Cambia lo que quieras: el nombre, el orden en que se trabajan, unir dos, quitar uno, crear otro o mover un chat. Un chat sin proyecto se queda guardado, sin ordenar. Nada se guarda hasta que los apruebas.</p>
+    <div class="row"><button class="btn" type="button" data-do="projects">Leer los proyectos</button><span data-out="projects"></span></div>
+    <div class="projects" data-projects></div>
+    <div class="row" data-save-projects hidden><button class="btn" type="button" data-new-project>Crear un proyecto</button><button class="btn primary" type="button" data-do="approve">Guardar y aprobar</button><span data-out="approve"></span></div>
+    <h3>Bandeja de dudas</h3>
+    <div class="row"><button class="btn" type="button" data-do="doubts">Leer la Bandeja</button><span data-out="doubts"></span></div>
+    <ul class="doubts" data-doubts></ul>
+  </section>
+</main>
+</body>
+</html>
