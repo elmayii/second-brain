@@ -624,12 +624,12 @@ export function createWeb({ env, home, user, key, docker, repo, sleep, worker, c
     const url = new URL(req.url ?? '/', 'http://localhost');
     // The link of the command: its key leaves the cookie, and the address goes on without it.
     if (req.method === 'GET' && url.pathname === '/' && url.searchParams.has('key')) {
-      if (!same(url.searchParams.get('key'), key)) throw new Refusal(401, 'abre el enlace que da la orden');
+      if (!same(url.searchParams.get('key'), key)) throw new Refusal(401, 'open the link that the command printed');
       res.writeHead(302, { location: '/', 'set-cookie': `${COOKIE}=${key}; HttpOnly; SameSite=Strict; Path=/` });
       return void res.end();
     }
     const cookie = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]*)`).exec(req.headers.cookie ?? '')?.[1];
-    if (!same(cookie, key)) throw new Refusal(401, 'abre el enlace que da la orden');
+    if (!same(cookie, key)) throw new Refusal(401, 'open the link that the command printed');
     if (req.method === 'POST') {
       // Never a simple request: a form of another web cannot send these.
       const type = (req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();

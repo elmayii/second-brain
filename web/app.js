@@ -7,11 +7,11 @@ const out = (name) => $(`[data-out="${name}"]`);
 
 // ChatGPT is not a source of the sleep: it is asked from its button, in the step 3 (2026-12-19).
 const ASLEEP = ['claude', 'claude-code-sessions', 'claude-code'];
-const NAMES = { chatgpt: 'ChatGPT', claude: 'Chats con Claude', 'claude-code-sessions': 'Sesiones de Claude Code', 'claude-code': 'Conectores de claude.ai' };
-const MADE = { created: 'creado', exists: 'ya estaba', failed: 'falló' };
-const OUTCOMES = { wrote: 'escrita', done: 'ya estaba de antes', already: 'ya estaba en el log', skipped: 'saltada', failed: 'falló', off: 'quitada' };
-const ENDINGS = { consumed: 'ordenó todo lo que tenía', 'waiting-projects': 'espera a que revises tus proyectos', 'method-failed': 'falló al ordenar tus proyectos', 'max-time': 'llegó al tope de tiempo' };
-const PHASES = { projects: 'propone tus proyectos', read: 'lee los chats', tree: 'ordena el árbol', reports: 'escribe los informes', suns: 'escribe los soles', relations: 'busca relaciones entre proyectos' };
+const NAMES = { chatgpt: 'ChatGPT', claude: 'Chats with Claude', 'claude-code-sessions': 'Claude Code sessions', 'claude-code': 'claude.ai connectors' };
+const MADE = { created: 'created', exists: 'already there', failed: 'failed' };
+const OUTCOMES = { wrote: 'written', done: 'already done before', already: 'already in the log', skipped: 'skipped', failed: 'failed', off: 'removed' };
+const ENDINGS = { consumed: 'it ordered everything it had', 'waiting-projects': 'it waits for you to review your projects', 'method-failed': 'it failed to order your projects', 'max-time': 'it reached its time limit' };
+const PHASES = { projects: 'proposes your projects', read: 'reads the chats', tree: 'orders the tree', reports: 'writes the reports', suns: 'writes the suns', relations: 'looks for relations between projects' };
 
 async function api(method, where, body, type = 'application/json') {
   const answer = await fetch(where, {
@@ -70,14 +70,14 @@ async function refresh() {
   order = extraction.order.filter((name) => ASLEEP.includes(name));
   $('[data-prompt="chats"]').textContent = extraction.prompts.chats;
   $('[data-prompt="connectors"]').textContent = extraction.prompts.connectors;
-  show(out('zips'), extraction.zips ? `(${extraction.zips} ZIP listos)` : '');
+  show(out('zips'), extraction.zips ? `(${extraction.zips} ZIP ready)` : '');
   const notes = {
-    claude: extraction.zips ? ` (${extraction.zips} ZIP)` : ' (sin ZIP: se salta)',
-    'claude-code-sessions': found.count ? ` (${found.count})` : ' (se salta)',
-    'claude-code': extraction.connectors ? '' : ' (sin conectores marcados: se salta)',
+    claude: extraction.zips ? ` (${extraction.zips} ZIP)` : ' (no ZIP: skipped)',
+    'claude-code-sessions': found.count ? ` (${found.count})` : ' (skipped)',
+    'claude-code': extraction.connectors ? '' : ' (no connector checked: skipped)',
   };
   const off = ASLEEP.filter((name) => !order.includes(name)).map((name) => NAMES[name]);
-  show(out('going'), `Van, en este orden: ${order.map((name, i) => `${i + 1}. ${NAMES[name]}${notes[name]}`).join(' · ')}${off.length ? `. No van: ${off.join(', ')}` : ''}`);
+  show(out('going'), `Going, in this order: ${order.map((name, i) => `${i + 1}. ${NAMES[name]}${notes[name]}`).join(' · ')}${off.length ? `. Not going: ${off.join(', ')}` : ''}`);
   drawOrder();
 }
 
@@ -93,7 +93,7 @@ function movers(all, i, draw) {
       },
       i + by < 0 || i + by >= all.length,
     );
-  return [move(-1, '↑', 'Antes'), ' ', move(1, '↓', 'Después')];
+  return [move(-1, '↑', 'Earlier'), ' ', move(1, '↓', 'Later')];
 }
 
 function drawOrder() {
@@ -104,8 +104,8 @@ function drawOrder() {
       const label = document.createElement('span');
       label.textContent = NAMES[name];
       const remove = button(
-        'Quitar',
-        'El sueño no le pregunta',
+        'Remove',
+        'The sleep does not ask it',
         () => {
           order.splice(i, 1);
           drawOrder();
@@ -119,7 +119,7 @@ function drawOrder() {
   $('[data-off]').replaceChildren(
     ...ASLEEP.filter((name) => !order.includes(name))
       .map((name) =>
-        button(`Añadir ${NAMES[name]}`, 'El sueño vuelve a preguntarle', () => {
+        button(`Add ${NAMES[name]}`, 'The sleep asks it again', () => {
           order.push(name);
           drawOrder();
         }),
@@ -144,7 +144,7 @@ function drawConnectors(connectors) {
           Object.assign(box, { type: 'checkbox', value: tool.name, disabled: !tool.reads });
           label.className = tool.reads ? '' : 'off';
           label.append(box, tool.name.replace(/^mcp__claude_ai_[^_].*?__/, ''));
-          if (!tool.reads) label.title = 'No lee, por su nombre: no se puede marcar';
+          if (!tool.reads) label.title = 'By its name it does not read: it cannot be checked';
           return label;
         }),
       );
@@ -163,8 +163,8 @@ function drawChats(chats) {
       Object.assign(box, { type: 'checkbox', checked: verdict !== 'in' });
       Object.assign(box.dataset, { id, last });
       const text = document.createElement('span');
-      text.textContent = `${title} · ${NAMES[source]}, ${new Date(at).toLocaleDateString('es')} · ${keys} claves quitadas, ${mentions} menciones${verdict === 'waiting' ? ' · sin revisar' : ''}`;
-      label.append(box, 'fuera', text);
+      text.textContent = `${title} · ${NAMES[source]}, ${new Date(at).toLocaleDateString('en')} · ${keys} keys removed, ${mentions} mentions${verdict === 'waiting' ? ' · not reviewed' : ''}`;
+      label.append(box, 'out', text);
       return label;
     }),
   );
@@ -179,8 +179,8 @@ async function loadProjects() {
   list = r.ok ? r.list : null;
   drawProjects();
   if (!r.ok) return [r.reason, 'bad'];
-  if (!list) return ['Todavía no hay ninguno: los propone el primer sueño', 'muted'];
-  return list.approved ? [`${list.projects.length} proyectos, aprobados`, 'good'] : [`${list.projects.length} proyectos esperan tu revisión`, 'warn'];
+  if (!list) return ['None yet: the first sleep proposes them', 'muted'];
+  return list.approved ? [`${list.projects.length} projects, approved`, 'good'] : [`${list.projects.length} projects wait for your review`, 'warn'];
 }
 
 function choose(label, options, pick) {
@@ -215,7 +215,7 @@ function drawProjects() {
         const row = document.createElement('li');
         const title = document.createElement('span');
         title.textContent = titles[chat] ?? chat;
-        const to = choose('Mover a…', i === NONE ? others(i) : [...others(i), [NONE, 'Ningún proyecto']], (j) => {
+        const to = choose('Move to…', i === NONE ? others(i) : [...others(i), [NONE, 'No project']], (j) => {
           if (i !== NONE) projects[i].chats = chats.filter((other) => other !== chat);
           if (j !== NONE) give(j, [chat]);
           settle();
@@ -240,7 +240,7 @@ function drawProjects() {
       const box = document.createElement('fieldset');
       const name = document.createElement('input');
       Object.assign(name, { type: 'text', value: project.name, maxLength: 200 });
-      name.setAttribute('aria-label', 'Nombre del proyecto');
+      name.setAttribute('aria-label', 'Name of the project');
       // On change, and not on each key: drawing again would take the focus away.
       name.addEventListener('change', () => {
         project.name = name.value.trim() || project.name;
@@ -250,19 +250,19 @@ function drawProjects() {
       const real = document.createElement('input');
       Object.assign(real, { type: 'checkbox', checked: project.project });
       real.addEventListener('change', () => (project.project = real.checked));
-      kind.append(real, 'Es un proyecto');
-      kind.title = 'Con aspectos: parte técnica, tareas, documentación… Sin marcar, es una lista: trámites, aprendizaje, vida personal';
+      kind.append(real, 'It is a project');
+      kind.title = 'With aspects: technical side, tasks, documentation… Unchecked, it is a list: paperwork, learning, personal life';
       const row = document.createElement('div');
       row.className = 'row';
       row.append(
         name,
         kind,
         ...movers(projects, i, drawProjects),
-        choose('Unir con…', others(i), (j) => {
+        choose('Join with…', others(i), (j) => {
           give(j, project.chats);
           projects.splice(i, 1);
         }),
-        button('Quitar', 'Sus chats que no estén en otro proyecto quedan sin ninguno', () => {
+        button('Remove', 'Its chats that are in no other project are left with none', () => {
           projects.splice(i, 1);
           settle();
           drawProjects();
@@ -271,12 +271,12 @@ function drawProjects() {
       box.append(row, group(project, count(project.chats), chatsOf(project.chats, i)));
       return box;
     }),
-    group(NONE, `${count(list.none)} de ningún proyecto`, chatsOf(list.none, NONE)),
+    group(NONE, `${count(list.none)} in no project`, chatsOf(list.none, NONE)),
   );
 }
 const opened = new Set();
 $('[data-new-project]').addEventListener('click', () => {
-  list.projects.push({ name: 'Proyecto nuevo', project: true, chats: [] });
+  list.projects.push({ name: 'New project', project: true, chats: [] });
   drawProjects();
   $$('[data-projects] input[type="text"]').at(-1).select();
 });
@@ -285,7 +285,7 @@ const actions = {
   async chatgpt() {
     await post('/api/chatgpt');
     pollChatgpt();
-    return ['Preguntando en tu Chrome. Tarda unos minutos', 'good'];
+    return ['Asking in your Chrome. It takes a few minutes', 'good'];
   },
   async claudeTask() {
     const { text } = await get(`/api/tasks/claude?at=${encodeURIComponent($('[data-task="claude"]').value)}`);
@@ -293,20 +293,20 @@ const actions = {
     shown.textContent = text;
     shown.hidden = false;
     await navigator.clipboard.writeText(text);
-    return ['Copiado: pégalo en Cowork, en Claude Desktop', 'good'];
+    return ['Copied: paste it into Cowork, in Claude Desktop', 'good'];
   },
   async chatgptTask() {
     await post('/api/tasks/chatgpt', { at: $('[data-task="chatgpt"]').value });
     pollChatgptTask();
-    return ['Pidiéndoselo a ChatGPT en tu Chrome. Tarda unos minutos', 'good'];
+    return ['Asking ChatGPT for it in your Chrome. It takes a few minutes', 'good'];
   },
   async workerStart() {
     await post('/api/worker', { action: 'start' });
-    return ['Arrancado', 'good'];
+    return ['Started', 'good'];
   },
   async workerStop() {
     await post('/api/worker', { action: 'stop' });
-    return ['Parado', 'good'];
+    return ['Stopped', 'good'];
   },
   async workerConfig() {
     const value = (name) => $(`[data-worker="${name}"]`).value;
@@ -316,7 +316,7 @@ const actions = {
       notesEveryMinutes: Number(value('notesEveryMinutes')),
       dailyBudgetUsd: budget === '' ? null : Number(budget),
     });
-    return [`Guardado: ${config.concurrency} a la vez, cada ${config.notesEveryMinutes} min, ${config.dailyBudgetUsd === null ? 'sin tope' : `tope de ${config.dailyBudgetUsd} $`}`, 'good'];
+    return [`Saved: ${config.concurrency} at once, every ${config.notesEveryMinutes} min, ${config.dailyBudgetUsd === null ? 'no cap' : `a cap of ${config.dailyBudgetUsd} $`}`, 'good'];
   },
   projects: loadProjects,
   async approve() {
@@ -324,66 +324,66 @@ const actions = {
     const r = await post('/api/projects', { projects, none });
     if (!r.ok) return [r.reason, 'bad'];
     show(out('projects'), ...(await loadProjects()));
-    return ['Aprobados. Lanza el sueño otra vez en el paso 5: sigue desde aquí, sin volver a preguntar a las fuentes', 'good'];
+    return ['Approved. Launch the sleep again in step 5: it goes on from here, without asking the sources again', 'good'];
   },
   async engine() {
     const r = await post('/api/engine');
-    return r.ok ? [`${r.engine}, con la sesión de tu plan (${r.plan})`, 'good'] : [r.reason, 'bad'];
+    return r.ok ? [`${r.engine}, with the session of your plan (${r.plan})`, 'good'] : [r.reason, 'bad'];
   },
   async tokens() {
     const r = await post('/api/tokens');
-    const text = Object.entries(r).map(([agent, { made, code }]) => `${agent}: ${MADE[made]}${made === 'failed' ? ` (docker acabó con ${code ?? 'un error'})` : ''}`);
+    const text = Object.entries(r).map(([agent, { made, code }]) => `${agent}: ${MADE[made]}${made === 'failed' ? ` (docker ended with ${code ?? 'an error'})` : ''}`);
     return [text.join(' · '), Object.values(r).some(({ made }) => made === 'failed') ? 'bad' : 'good'];
   },
   async brain() {
     const r = await get('/api/brain');
-    const text = Object.entries(r).map(([agent, { ok, reason }]) => `${agent}: ${ok ? 'responde' : reason}`);
+    const text = Object.entries(r).map(([agent, { ok, reason }]) => `${agent}: ${ok ? 'answers' : reason}`);
     return [text.join(' · '), Object.values(r).every(({ ok }) => ok) ? 'good' : 'bad'];
   },
   async browser() {
     const r = await post('/api/browser');
     if (!r.ok) return [r.reason, 'bad'];
-    return r.session ? ['Chrome, la extensión y tu sesión de ChatGPT están', 'good'] : ['No hay sesión de ChatGPT: entra en chatgpt.com en tu Chrome', 'bad'];
+    return r.session ? ['Chrome, the extension and your ChatGPT session are there', 'good'] : ['There is no ChatGPT session: sign in to chatgpt.com in your Chrome', 'bad'];
   },
   async sessions() {
     const r = await get('/api/sessions');
-    return r.reason ? [r.reason, 'bad'] : [`${r.count} sesiones`, 'good'];
+    return r.reason ? [r.reason, 'bad'] : [`${r.count} sessions`, 'good'];
   },
   async chats() {
     const r = await get('/api/chats');
     if (!r.ok) return [r.reason, 'bad'];
     drawChats(r.chats);
     const missing = r.reasons.map(({ source, reason }) => `${NAMES[source]}: ${reason}`);
-    return [[r.chats.length ? `${r.chats.length} sospechosos` : 'Ningún sospechoso', ...missing].join(' · '), missing.length ? 'warn' : ''];
+    return [[r.chats.length ? `${r.chats.length} suspicious` : 'None suspicious', ...missing].join(' · '), missing.length ? 'warn' : ''];
   },
   async review() {
     const boxes = $$('[data-chats] input');
     const r = await post('/api/chats', { chats: Object.fromEntries(boxes.map(({ checked, dataset }) => [dataset.id, checked ? 'out' : dataset.last])) });
     if (!r.ok) return [r.reason, 'bad'];
     const out = boxes.filter(({ checked }) => checked).length;
-    return [`Guardada: ${out} fuera y ${boxes.length - out} dentro`, 'good'];
+    return [`Saved: ${out} out and ${boxes.length - out} in`, 'good'];
   },
   async probe() {
     const r = await post('/api/connectors/probe');
     if (!r.ok) return [r.reason, 'bad'];
     drawConnectors(r.connectors);
-    return [r.connectors.length ? `${r.connectors.length} conectores` : 'No hay conectores de claude.ai', ''];
+    return [r.connectors.length ? `${r.connectors.length} connectors` : 'There are no claude.ai connectors', ''];
   },
   async connectors() {
     const tools = $$('[data-connectors] input:checked').map(({ value }) => value);
     await post('/api/connectors', { tools });
     refresh();
-    return [tools.length ? `Guardadas ${tools.length}` : 'Ninguna: el sueño salta los conectores', 'good'];
+    return [tools.length ? `Saved ${tools.length}` : 'None: the sleep skips the connectors', 'good'];
   },
   async priority() {
     await post('/api/priority', { order });
     refresh();
-    return ['Guardado', 'good'];
+    return ['Saved', 'good'];
   },
   async sleep() {
     await post('/api/sleep');
     poll();
-    return ['Lanzado', 'good'];
+    return ['Launched', 'good'];
   },
   async doubts() {
     const r = await get('/api/doubts');
@@ -391,18 +391,18 @@ const actions = {
     $('[data-doubts]').replaceChildren(
       ...r.doubts.map(({ name, episodes }) => {
         const item = document.createElement('li');
-        item.textContent = `${name} · episodios ${episodes.join(', ')}`;
+        item.textContent = `${name} · episodes ${episodes.join(', ')}`;
         return item;
       }),
     );
-    return [r.doubts.length ? `${r.doubts.length} dudas` : 'No hay dudas', ''];
+    return [r.doubts.length ? `${r.doubts.length} doubts` : 'There are no doubts', ''];
   },
 };
 for (const button of $$('[data-do]')) {
   button.addEventListener('click', async () => {
     const name = button.dataset.do;
     button.disabled = true;
-    show(out(name), 'Un momento…', 'muted');
+    show(out(name), 'One moment…', 'muted');
     try {
       show(out(name), ...(await actions[name]()));
     } catch (error) {
@@ -421,10 +421,10 @@ drop.addEventListener('dragleave', () => drop.classList.remove('over'));
 drop.addEventListener('drop', async (event) => {
   drop.classList.remove('over');
   const files = [...event.dataTransfer.files].filter(({ name }) => name.toLowerCase().endsWith('.zip'));
-  if (files.length === 0) return show(out('zips'), '(solo ZIP)', 'bad');
+  if (files.length === 0) return show(out('zips'), '(ZIP only)', 'bad');
   try {
     for (const [i, file] of files.entries()) {
-      show(out('zips'), `(subiendo ${i + 1} de ${files.length}…)`, 'muted');
+      show(out('zips'), `(uploading ${i + 1} of ${files.length}…)`, 'muted');
       await api('POST', '/api/uploads', file, 'application/zip');
     }
     refresh();
@@ -434,7 +434,7 @@ drop.addEventListener('drop', async (event) => {
 });
 
 // The sleep: where it goes, every 2 s. It is of the server, and closing the page does not stop it.
-const time = (at) => new Date(at).toLocaleTimeString('es');
+const time = (at) => new Date(at).toLocaleTimeString('en');
 async function poll() {
   let progress;
   try {
@@ -444,28 +444,28 @@ async function poll() {
   }
   const { running, sleep, facts, slept, last, code } = progress;
   $('[data-sleep]').hidden = !sleep && !accepted.includes('extraction');
-  if (!sleep) return show(out('state'), 'Todavía no hay ningún sueño.', 'muted');
+  if (!sleep) return show(out('state'), 'There is no sleep yet.', 'muted');
   const written = Object.keys(sleep.sources).map((name) => NAMES[name] ?? name);
-  const where = running ? 'Sigue corriendo.' : sleep.finished ? 'Terminó.' : 'Quedó a medias: el siguiente sigue desde aquí.';
+  const where = running ? 'It is still running.' : sleep.finished ? 'It finished.' : 'It was left halfway: the next one goes on from here.';
   // What the method is at.
   const at = running ? facts.findLast(({ fact }) => ['phase', 'started', 'slept'].includes(fact)) : undefined;
-  const now = at?.fact === 'phase' ? ` Ahora ${PHASES[at.phase] ?? at.phase}${at.project ? `, en el proyecto ${at.project} de ${at.of}` : ''}.` : '';
-  show(out('state'), `Empezó a las ${time(sleep.start)} del ${new Date(sleep.start).toLocaleDateString('es')}. Fuentes escritas: ${written.join(', ') || 'ninguna'}. ${where}${now}`);
+  const now = at?.fact === 'phase' ? ` Now it ${PHASES[at.phase] ?? at.phase}${at.project ? `, in project ${at.project} of ${at.of}` : ''}.` : '';
+  show(out('state'), `It started at ${time(sleep.start)} on ${new Date(sleep.start).toLocaleDateString('en')}. Sources written: ${written.join(', ') || 'none'}. ${where}${now}`);
   // The line of a launch before this one says nothing of this one.
   if (slept && !running) {
     const sources = Object.entries(slept.sources).map(([name, outcome]) => {
       const n = slept.chats?.[name];
-      const chats = n ? ` (${n.wrote} chats nuevos, ${n.already} ya estaban, ${n.waiting} esperan tu revisión y ${n.large} no caben)` : '';
+      const chats = n ? ` (${n.wrote} new chats, ${n.already} already there, ${n.waiting} waiting for your review and ${n.large} too large)` : '';
       return `${NAMES[name] ?? name}: ${OUTCOMES[outcome] ?? outcome}${chats}`;
     });
     const { method } = slept;
-    const ordered = method?.projects || method?.failed ? `${method.projects} proyectos ordenados, ${method.failed} fallidos, ${method.nodes} nodos y ${method.doubts} dudas. ` : '';
+    const ordered = method?.projects || method?.failed ? `${method.projects} projects ordered, ${method.failed} failed, ${method.nodes} nodes and ${method.doubts} doubts. ` : '';
     show(
       out('result'),
-      `Acabó: ${ENDINGS[slept.ending] ?? slept.ending}. ${ordered}${sources.join(' · ')}.${last ? ` Última línea: «${last}».` : ''}${code === null ? '' : ` Código ${code}.`}`,
+      `It ended: ${ENDINGS[slept.ending] ?? slept.ending}. ${ordered}${sources.join(' · ')}.${last ? ` Last line: «${last}».` : ''}${code === null ? '' : ` Code ${code}.`}`,
       slept.ending === 'consumed' ? 'good' : 'warn',
     );
-  } else show(out('result'), running ? '' : last ? `Última línea: «${last}»${code === null ? '' : `, código ${code}`}.` : '', 'muted');
+  } else show(out('result'), running ? '' : last ? `Last line: «${last}»${code === null ? '' : `, code ${code}`}.` : '', 'muted');
   $('[data-facts]').replaceChildren(
     ...facts.map(({ at, ...fact }) => {
       const item = document.createElement('li');
@@ -490,10 +490,10 @@ async function pollWorker() {
     return;
   }
   const { running, here, last, spentToday, config, ignored } = state;
-  const where = running ? (here ? 'En marcha.' : 'En marcha, arrancado desde una terminal.') : 'Parado.';
-  const said = last ? ` Lo último, a las ${time(last.at)}: ${last.fact}.` : '';
-  const wrong = ignored.length ? ` worker.json tiene valores fuera de sus límites: ${ignored.join(', ')}.` : '';
-  show(out('worker'), `${where} Hoy ha gastado ${spentToday} $.${said}${wrong}`, wrong ? 'warn' : '');
+  const where = running ? (here ? 'Running.' : 'Running, started from a terminal.') : 'Stopped.';
+  const said = last ? ` The last thing, at ${time(last.at)}: ${last.fact}.` : '';
+  const wrong = ignored.length ? ` worker.json has values out of their limits: ${ignored.join(', ')}.` : '';
+  show(out('worker'), `${where} Today it has spent ${spentToday} $.${said}${wrong}`, wrong ? 'warn' : '');
   $('[data-do="workerStart"]').disabled = running;
   $('[data-do="workerStop"]').disabled = !here;
   if (!filled) {
@@ -511,8 +511,8 @@ async function pollChatgpt() {
     return;
   }
   const { running, code, ok, last, reason } = state;
-  const map = !ok ? `No se puede leer el último mapa: ${reason}.` : last ? `Último mapa: ${new Date(last).toLocaleDateString('es')}.` : 'Aún no hay ningún mapa: se le pedirá entero.';
-  const now = running ? ' Preguntando…' : code === null ? '' : code === 0 ? ' La última petición acabó bien.' : ` La última petición falló (código ${code}): mira la terminal de la web.`;
+  const map = !ok ? `The last map cannot be read: ${reason}.` : last ? `Last map: ${new Date(last).toLocaleDateString('en')}.` : 'There is no map yet: it will be asked for the whole one.';
+  const now = running ? ' Asking…' : code === null ? '' : code === 0 ? ' The last request ended well.' : ` The last request failed (code ${code}): look at the terminal of the web.`;
   show(out('chatgptState'), map + now, ok && (code === null || code === 0) ? '' : 'warn');
   $('[data-do="chatgpt"]').disabled = running;
 }
@@ -529,9 +529,9 @@ async function pollChatgptTask() {
   $('[data-do="chatgptTask"]').disabled = running;
   const shown = out('chatgptTaskSaid');
   shown.hidden = !said;
-  shown.textContent = said ? `ChatGPT dice: ${said}` : '';
-  if (running) show(out('chatgptTask'), 'Pidiéndoselo a ChatGPT en tu Chrome…');
-  else if (code !== null && code !== 0) show(out('chatgptTask'), `Falló (código ${code}): mira la terminal de la web.`, 'warn');
+  shown.textContent = said ? `ChatGPT says: ${said}` : '';
+  if (running) show(out('chatgptTask'), 'Asking ChatGPT for it in your Chrome…');
+  else if (code !== null && code !== 0) show(out('chatgptTask'), `It failed (code ${code}): look at the terminal of the web.`, 'warn');
 }
 
 // The connections that wait for you (src/oauth.ts), every 5 s. The list is drawn again only when it changes, so that a
@@ -547,12 +547,12 @@ async function pollConnections() {
     ({ list: found } = await get('/api/connections'));
   } catch (error) {
     waiting = null;
-    return note(`No se pueden ver (${error.message}): ¿está en marcha el Brain de Docker, con su imagen reconstruida después de OAuth?`, 'warn');
+    return note(`They cannot be seen (${error.message}): is the Brain of Docker running, with its image rebuilt after OAuth?`, 'warn');
   }
   const ids = found.map(({ request }) => request).join();
   if (ids === waiting) return;
   waiting = ids;
-  if (found.length === 0) return note('Ninguna.');
+  if (found.length === 0) return note('None.');
   list.replaceChildren(
     ...found.map(({ request, client, domain, at }) => {
       const item = document.createElement('li');
@@ -561,13 +561,13 @@ async function pollConnections() {
       const decide = (action) => async () => {
         try {
           await post('/api/connections', { request, action, ...(action === 'approve' && { agent: agent.value }) });
-          show(said, action === 'approve' ? 'Aprobada' : 'Rechazada', 'good');
+          show(said, action === 'approve' ? 'Approved' : 'Rejected', 'good');
         } catch (error) {
           show(said, error.message, 'bad');
         }
       };
-      item.append(`${client}, que volverá a ${domain}, pedida a las ${new Date(at).toLocaleTimeString('es')}. Agente `, agent, ' ');
-      item.append(button('Aprobar', 'Le da un token de ese agente', decide('approve')), ' ', button('Rechazar', 'No le da nada', decide('reject')), ' ', said);
+      item.append(`${client}, which will go back to ${domain}, asked at ${new Date(at).toLocaleTimeString('en')}. Agent `, agent, ' ');
+      item.append(button('Approve', 'Gives it a token of that agent', decide('approve')), ' ', button('Reject', 'Gives it nothing', decide('reject')), ' ', said);
       return item;
     }),
   );

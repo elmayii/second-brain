@@ -38,7 +38,9 @@ async function asked(b: Awaited<ReturnType<typeof brain>>, challenge: string, st
   const query = new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: BACK, state, code_challenge: challenge, code_challenge_method: 'S256', resource: `${BASE}/mcp` });
   const page = await b.call(`/authorize?${query}`);
   assert.equal(page.status, 200, page.text);
-  assert.match(page.text, /apruébalo en tu Brain/i);
+  assert.match(page.text, /^<!DOCTYPE html><html lang="en">/);
+  assert.match(page.text, /Approve it in your Brain/);
+  assert.doesNotMatch(page.text, /[áéíóúñ¿¡]/);
   const listed = await b.cli('list');
   assert.equal(listed.code, 0, listed.stderr);
   const [line] = listed.stdout.trim().split('\n');

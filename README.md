@@ -128,7 +128,7 @@ unset ANTHROPIC_API_KEY
 node src/web.ts
 ```
 
-It prints a link, `http://127.0.0.1:7421/?key=<key>`, with a new key on every start, and opens it in your browser. **The local web is in Spanish for now.** Everything else, this guide, the command line and what your AIs read from the Brain, is in English.
+It prints a link, `http://127.0.0.1:7421/?key=<key>`, with a new key on every start, and opens it in your browser.
 
 ## Connect your AIs
 
@@ -197,7 +197,7 @@ You need steps 1 to 3 of [the tunnel](#open-the-brain-to-the-internet) first. Th
    ```
 
 2. **Add the connector.** In ChatGPT, under **Settings → Apps & Connectors**, create one with the URL `https://<machine>.<tailnet>.ts.net/mcp` and **OAuth** as its authentication. There is nothing to copy: ChatGPT registers itself.
-3. **Approve it.** ChatGPT opens a page that asks you to approve it in your Brain. Leave it open, and within 10 minutes open [the local web](#the-local-web-and-the-3d-atlas). In the «Tus IA» (*your AIs*) section, under «Conexiones pendientes» (*pending connections*), ChatGPT shows up with the domain it will return to, `chatgpt.com`. Approve it only if you have just connected it yourself. The ChatGPT page carries on by itself.
+3. **Approve it.** ChatGPT opens a page that asks you to approve it in your Brain. Leave it open, and within 10 minutes open [the local web](#the-local-web-and-the-3d-atlas). In the «Your AIs» section, under «Pending connections», ChatGPT shows up with the domain it will return to, `chatgpt.com`. Approve it only if you have just connected it yourself. The ChatGPT page carries on by itself.
 
 <details>
 <summary>Approve it from the terminal instead</summary>
@@ -214,10 +214,10 @@ A request that nobody approves within 10 minutes, or that you reject, goes back 
 
 ### Scheduled tasks
 
-Once a day, a task in each app gathers what nobody deposited during the day. Both are set up from the «Tus IA» section of the local web, at the time you choose (23:00 by default).
+Once a day, a task in each app gathers what nobody deposited during the day. Both are set up from the «Your AIs» section of the local web, at the time you choose (23:00 by default).
 
-- **Claude.** Press «Crear o actualizar la tarea de Claude». The web shows a text and copies it. Paste it into a Cowork session in Claude Desktop: it creates the scheduled task `second-brain` with the app's own tools, or changes only what is different. Each run calls `my_deposits`, looks for what came after it for each project and chat, and deposits one note per topic.
-- **ChatGPT.** Press «Crear o actualizar la tarea de ChatGPT». The extraction engine opens `chatgpt.com` in your Chrome and asks ChatGPT to create the task «Second Brain» at that time, or to change only what is different. The page shows what ChatGPT says it did. From the terminal: `node src/extract.ts chatgpt-task 23:00`.
+- **Claude.** Press «Create or update the Claude task». The web shows a text and copies it. Paste it into a Cowork session in Claude Desktop: it creates the scheduled task `second-brain` with the app's own tools, or changes only what is different. Each run calls `my_deposits`, looks for what came after it for each project and chat, and deposits one note per topic.
+- **ChatGPT.** Press «Create or update the ChatGPT task». The extraction engine opens `chatgpt.com` in your Chrome and asks ChatGPT to create the task «Second Brain» at that time, or to change only what is different. The page shows what ChatGPT says it did. From the terminal: `node src/extract.ts chatgpt-task 23:00`.
 
 Not confirmed yet: whether ChatGPT lets a scheduled task call `deposit` on its own, or pauses it for you.
 
@@ -294,7 +294,7 @@ tailscale funnel --https=443 --set-path=/mcp off               # and close the t
 
 ### The local web and the 3D Atlas
 
-`node src/web.ts` serves the app of your Brain on `127.0.0.1:7421`. Its five steps check the engine, find your sources, let you review the chats that may carry credentials, order your sources, and launch the heavy sleep and show how it goes. The «Tus IA» section holds the scheduled tasks and the pending connections.
+`node src/web.ts` serves the app of your Brain on `127.0.0.1:7421`. Its five steps check the engine, find your sources, let you review the chats that may carry credentials, order your sources, and launch the heavy sleep and show how it goes. The «Your AIs» section holds the scheduled tasks and the pending connections.
 
 Its **3D Atlas** draws your Brain: each group is a sphere of points holding its nodes, each project has its colour, and at the centre of a group shines its sun: the central idea the Brain wrote for it. Drag to turn it, click to go in, and read any node with the episodes it comes from.
 
@@ -370,7 +370,6 @@ When it connects, every AI also gets the Brain's instructions: ask before answer
 
 ## What it does not do yet
 
-- **The local web speaks Spanish.** The rest is in English.
 - **Linux is untested on a real machine.** The test suite passes there, in a container, and `npm run setup` knows `systemd`. macOS is where it runs every day.
 - **The sources on the way do not work yet:** Notion, Jira, Obsidian, Grok, Google Calendar and Gmail.
 - **It needs a Claude plan.** The Brain's agent runs on Claude Code with your plan, and does not take an API key.

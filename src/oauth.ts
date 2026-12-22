@@ -75,7 +75,7 @@ function page(res: http.ServerResponse, status: number, body: string): void {
     'referrer-policy': 'no-referrer',
     'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'",
   });
-  res.end(`<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Second Brain</title><body style="font-family:system-ui;max-width:36rem;margin:3rem auto;padding:0 1rem">${body}</body></html>`);
+  res.end(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Second Brain</title><body style="font-family:system-ui;max-width:36rem;margin:3rem auto;padding:0 1rem">${body}</body></html>`);
 }
 
 /** Back to the client, with the state and the issuer (RFC 9207). */
@@ -132,7 +132,7 @@ export function createOAuth(log: Log) {
         return json(res, 400, { error: where === 'redirect_uris' ? 'invalid_redirect_uri' : 'invalid_client_metadata' });
       }
       if (!open()) return json(res, 429, { error: 'too_many_requests' });
-      const client = log.oauth.register(parsed.data.client_name || 'Sin nombre', parsed.data.redirect_uris);
+      const client = log.oauth.register(parsed.data.client_name || 'Unnamed', parsed.data.redirect_uris);
       return json(res, 201, {
         client_id: client.clientId,
         client_name: client.name,
@@ -154,29 +154,29 @@ export function createOAuth(log: Log) {
     const redirectUri = query.get('redirect_uri') ?? '';
     // Only to an address the client registered: anything else could send the user, or a code, anywhere.
     if (!client || !client.redirectUris.includes(redirectUri)) {
-      return page(res, 400, '<h1>Petición no válida</h1><p>El cliente no está registrado, o la dirección de vuelta no es suya.</p>');
+      return page(res, 400, '<h1>Invalid request</h1><p>The client is not registered, or the address to go back to is not one of its own.</p>');
     }
     const parsed = authorizeSchema.safeParse(Object.fromEntries(query));
     if (!parsed.success) {
       res.writeHead(302, { location: back({ redirectUri, state: query.get('state') ?? '' }, base, { error: 'invalid_request' }) });
       return void res.end();
     }
-    if (!open()) return page(res, 429, '<h1>Demasiadas peticiones</h1><p>Vuelve a intentarlo dentro de una hora.</p>');
+    if (!open()) return page(res, 429, '<h1>Too many requests</h1><p>Try again in an hour.</p>');
     const request = log.oauth.openRequest({ clientId: client.clientId, redirectUri, state: parsed.data.state, codeChallenge: parsed.data.code_challenge });
     const domain = new URL(redirectUri).host;
     page(
       res,
       200,
-      `<h1>Apruébalo en tu Brain</h1>
-<p><b>${escape(client.name)}</b> quiere conectarse a tu Second Brain, y después volverá a <b>${escape(domain)}</b>.</p>
-<p>Abre la web de tu Mac y, en «Conexiones pendientes», apruébalo o recházalo. Tienes 10 minutos.</p>
-<p id="state">Esperando tu respuesta…</p>
+      `<h1>Approve it in your Brain</h1>
+<p><b>${escape(client.name)}</b> wants to connect to your Second Brain, and will then go back to <b>${escape(domain)}</b>.</p>
+<p>Open the local web on your Mac and, under «Pending connections», approve or reject it. You have 10 minutes.</p>
+<p id="state">Waiting for your answer…</p>
 <script>
 const id = ${JSON.stringify(request.id)};
 async function look() {
   const answer = await (await fetch('/authorize?request=' + encodeURIComponent(id))).json();
   if (answer.redirect) return void (location.href = answer.redirect);
-  if (answer.status !== 'pending') return void (document.getElementById('state').textContent = 'Esta petición ya no vale. Vuelve a conectar desde el cliente.');
+  if (answer.status !== 'pending') return void (document.getElementById('state').textContent = 'This request is no longer valid. Connect again from the client.');
   setTimeout(look, 3000);
 }
 look();

@@ -14,10 +14,10 @@ const cloud = $('.gl');
 const ctx = surface.getContext('2d');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-const KINDS = { user: 'Tú', galaxy: 'Galaxia', group: 'Grupo', leaf: 'Hoja', sun: 'Sol' };
-const SAID = { user: 'Dicho por ti', source: 'Leído de una fuente', ai: 'Propuesto por una IA', inferred: 'Inferido, sin confirmar' };
-const MEMORY = { identity: 'identidad', decision: 'decisión', knowledge: 'conocimiento', episodic: 'episódico' };
-const STATES = { proposed: 'propuesta', accepted: 'aceptada', rejected: 'rechazada' };
+const KINDS = { user: 'You', galaxy: 'Galaxy', group: 'Group', leaf: 'Leaf', sun: 'Sun' };
+const SAID = { user: 'Said by you', source: 'Read from a source', ai: 'Proposed by an AI', inferred: 'Inferred, not confirmed' };
+const MEMORY = { identity: 'identity', decision: 'decision', knowledge: 'knowledge', episodic: 'episodic' };
+const STATES = { proposed: 'proposed', accepted: 'accepted', rejected: 'rejected' };
 const TRAY = 'doubts';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
@@ -67,7 +67,7 @@ try {
 } catch (error) {
   const message = $('[data-message]');
   message.hidden = false;
-  message.textContent = `No se puede leer la estructura: ${error.message}. Mira que el Brain esté en marcha y que el paso 1 creó el token brain.`;
+  message.textContent = `The structure cannot be read: ${error.message}. Check that the Brain is running and that step 1 created the token brain.`;
   throw error;
 }
 const { root, nodes } = tree;
@@ -434,7 +434,7 @@ const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1).trimE
 function label(t, used) {
   const { n, p, r } = t;
   let name = clip(n.name, hover === n || n.type === 'sun' ? 60 : W < 500 ? 24 : 34);
-  if (hover === n && n.group) name += ` · ${n.leaves} ${n.leaves === 1 ? 'hoja' : 'hojas'}`;
+  if (hover === n && n.group) name += ` · ${n.leaves} ${n.leaves === 1 ? 'leaf' : 'leaves'}`;
   const size = W < 500 ? 12 : 14;
   ctx.font = `500 ${size}px -apple-system, BlinkMacSystemFont, system-ui, sans-serif`;
   const w = ctx.measureText(name).width + 19, h = size + 10;
@@ -554,11 +554,11 @@ function update() {
   const tags = [tag(KINDS[n.type] ?? n.type, n.id === TRAY || n.up?.id === TRAY ? 'doubt' : '')];
   if (n.saidBy) tags.push(tag(SAID[n.saidBy] ?? n.saidBy));
   if (n.memory) tags.push(tag(MEMORY[n.memory] ?? n.memory));
-  if (n.invalidated) tags.push(tag('Invalidado', 'bad'));
+  if (n.invalidated) tags.push(tag('Invalidated', 'bad'));
   for (const t of n.tags ?? []) tags.push(tag(t));
   $('[data-tags]').replaceChildren(...tags);
   $('[data-title]').textContent = n.name;
-  $('[data-detail]').textContent = n.text ?? (n.group ? `${n.children.length - (n.sun ? 1 : 0)} dentro · ${n.leaves} ${n.leaves === 1 ? 'hoja' : 'hojas'}` : '');
+  $('[data-detail]').textContent = n.text ?? (n.group ? `${n.children.length - (n.sun ? 1 : 0)} inside · ${n.leaves} ${n.leaves === 1 ? 'leaf' : 'leaves'}` : '');
   const extra = [];
   if (n.url && URL.canParse(n.url) && new URL(n.url).protocol.startsWith('http')) {
     const a = el('a', '', n.url);
@@ -567,18 +567,18 @@ function update() {
   }
   if (n.invalidated) {
     const { at, reason } = n.invalidated;
-    extra.push(el('span', '', `Invalidado${at ? ` el ${new Date(at).toLocaleDateString('es')}` : ''}${reason ? `: ${reason}` : ''}.`));
-    if (n.substitute) extra.push(el('span', '', 'Lo sustituye'), button(n.substitute.name, () => go(n.substitute)));
+    extra.push(el('span', '', `Invalidated${at ? ` on ${new Date(at).toLocaleDateString('en')}` : ''}${reason ? `: ${reason}` : ''}.`));
+    if (n.substitute) extra.push(el('span', '', 'Replaced by'), button(n.substitute.name, () => go(n.substitute)));
   }
   $('[data-extra]').replaceChildren(...extra);
-  $('[data-origin]').replaceChildren(...(n.episodes?.length ? [el('span', '', `Sale de ${n.episodes.length === 1 ? 'el episodio' : 'los episodios'} ${n.episodes.join(', ')}`)] : []));
+  $('[data-origin]').replaceChildren(...(n.episodes?.length ? [el('span', '', `It comes from ${n.episodes.length === 1 ? 'episode' : 'episodes'} ${n.episodes.join(', ')}`)] : []));
   const box = $('[data-relations-box]');
   box.hidden = n.relations.length === 0;
-  $('[data-summary]').textContent = `${n.relations.length} ${n.relations.length === 1 ? 'relación' : 'relaciones'}`;
+  $('[data-summary]').textContent = `${n.relations.length} ${n.relations.length === 1 ? 'relation' : 'relations'}`;
   $('[data-relations]').replaceChildren(
     ...n.relations.map((relation) => {
       const row = el('div', 'relation');
-      row.append(el('span', '', `${relation.out ? '→' : '←'} ${relation.type}`), button(relation.other.name, () => go(relation.other)), tag(STATES[relation.status] ?? 'sin estado', relation.status === 'rejected' ? 'bad' : ''));
+      row.append(el('span', '', `${relation.out ? '→' : '←'} ${relation.type}`), button(relation.other.name, () => go(relation.other)), tag(STATES[relation.status] ?? 'no state', relation.status === 'rejected' ? 'bad' : ''));
       if (relation.reason) row.append(el('small', '', relation.reason));
       return row;
     }),
@@ -682,19 +682,19 @@ function key(className, colour, text) {
   return row;
 }
 $('[data-legend]').replaceChildren(
-  key('dot ball', palette[0], 'Grupo o galaxia: contiene sus nodos'),
-  key('dot sun', mix(palette[0], [255, 244, 214], 0.75), 'Sol: la idea central de su grupo'),
-  key('dot', palette[0], 'Hoja dicha por ti'),
-  key('dot half', palette[0], 'Hoja leída de una fuente'),
-  key('dot ring', palette[0], 'Hoja propuesta por una IA'),
-  key('dot dots', palette[0], 'Hoja inferida, sin confirmar'),
-  key('dot ring', mix(palette[0], bad, 0.5), 'Invalidada: tachada'),
-  key('dot ball', doubt, 'Bandeja de dudas'),
-  key('ln', ink, 'Relación aceptada'),
-  key('ln dash', soft, 'Relación propuesta'),
-  key('ln dot2', bad, 'Relación rechazada'),
+  key('dot ball', palette[0], 'Group or galaxy: it holds its nodes'),
+  key('dot sun', mix(palette[0], [255, 244, 214], 0.75), 'Sun: the central idea of its group'),
+  key('dot', palette[0], 'Leaf said by you'),
+  key('dot half', palette[0], 'Leaf read from a source'),
+  key('dot ring', palette[0], 'Leaf proposed by an AI'),
+  key('dot dots', palette[0], 'Leaf inferred, not confirmed'),
+  key('dot ring', mix(palette[0], bad, 0.5), 'Invalidated: crossed out'),
+  key('dot ball', doubt, 'Tray of doubts'),
+  key('ln', ink, 'Accepted relation'),
+  key('ln dash', soft, 'Proposed relation'),
+  key('ln dot2', bad, 'Rejected relation'),
 );
-$('[data-foot]').textContent = `${order.filter((n) => n.type !== 'sun').length} nodos · ${tree.unplaced} ${tree.unplaced === 1 ? 'evento sin colocar' : 'eventos sin colocar'} · al día hasta el episodio ${tree.cursor}`;
+$('[data-foot]').textContent = `${order.filter((n) => n.type !== 'sun').length} nodes · ${tree.unplaced} ${tree.unplaced === 1 ? 'event not placed' : 'events not placed'} · up to date to episode ${tree.cursor}`;
 
 const start = nodes.get(decodeURIComponent(location.hash.slice(1)));
 active = start && order.includes(start) ? start : root;

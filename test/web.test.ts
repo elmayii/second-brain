@@ -248,7 +248,7 @@ test('without the cookie, or with a wrong key, it is a 401 with a line; with the
   for (const where of ['/', '/api/onboarding', '/app.js']) {
     const answer = await s.ask({ path: where });
     assert.equal(answer.status, 401, where);
-    assert.equal(answer.text, 'abre el enlace que da la orden\n');
+    assert.equal(answer.text, 'open the link that the command printed\n');
   }
   assert.equal((await s.ask({ path: '/', headers: { cookie: 'sb_web=otra' } })).status, 401);
   assert.equal((await s.ask({ path: '/?key=otra-llave' })).status, 401);
@@ -872,4 +872,25 @@ test('the tray lists the nodes that hang from doubts, read with read_structure a
   // The Atlas draws what every node says too, and that comes only with a node: the root, for all of it.
   assert.deepEqual(asked, [undefined, 'me']);
   clean(s, brain.token);
+});
+
+// The page speaks English (2026-12-22). What the Brain wrote it shows as it came: the only Spanish left in web/ is the
+// name that the projector gives to the root, «Tú», which the Atlas stands in for before the first cycle.
+const BRAIN_NAMES: Record<string, string[]> = { 'atlas-tree.js': ["name: 'Tú'"] };
+test('what the local web says is in English: no letter or sign of Spanish in web/*.html or web/*.js', () => {
+  const dir = path.join(import.meta.dirname, '..', 'web');
+  const files = fs.readdirSync(dir).filter((name) => /\.(?:html|js)$/.test(name));
+  assert.deepEqual(files.toSorted(), ['app.js', 'atlas-markdown.js', 'atlas-tree.js', 'atlas.html', 'atlas.js', 'index.html']);
+  let lines = 0;
+  for (const name of files) {
+    const text = fs.readFileSync(path.join(dir, name), 'utf8');
+    if (name.endsWith('.html')) assert.match(text, /^<!DOCTYPE html>\n<html lang="en">\n/, name);
+    text.split('\n').forEach((line, i) => {
+      lines += 1;
+      const left = (BRAIN_NAMES[name] ?? []).reduce((rest, kept) => rest.replaceAll(kept, ''), line);
+      assert.doesNotMatch(left, /[áéíóúñÁÉÍÓÚÑ¿¡]/, `${name}:${i + 1}`);
+    });
+  }
+  // Every line was read: the six files are some 1,600 lines.
+  assert.ok(lines > 1500, String(lines));
 });

@@ -24,6 +24,7 @@ export function atlasTree(structure) {
   for (const node of structure.nodes) nodes.set(node.id, { ...node, group: node.type !== 'leaf', children: [], up: null, path: [], leaves: 0, relations: [] });
   let root = nodes.get('me');
   if (!root) {
+    // The name that the projector gives to `me` (src/projector.ts): data of the Brain, which the page shows as it is.
     root = { id: 'me', type: 'user', name: 'Tú', parent: null, episodes: [], group: true, children: [], up: null, path: [], leaves: 0, relations: [] };
     nodes.set('me', root);
   }
